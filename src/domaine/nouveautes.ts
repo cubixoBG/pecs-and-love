@@ -1,7 +1,9 @@
 /** Affichées une fois après la mise à jour. Changer `id` à chaque publication qui mérite d'en parler. */
 export const nouveautes = {
-  id: '2026-12-aliments',
+  id: '2026-12-chrono-flottant',
   lignes: [
+    'Chronos : le temps reste affiché dans une bulle quand tu changes d’écran',
+    'Chrono en haut à droite de l’accueil et de la séance',
     'Repas : choisis tes aliments, les calories et les protéines se calculent toutes seules',
     'Coin potes : classement de force au développé couché, au squat et au soulevé de terre. Tes records sont visibles par les potes',
     'Scan : les produits se remplissent tout seuls quand ils sont connus',

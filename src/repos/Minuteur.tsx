@@ -1,63 +1,28 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, Vibration, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Texte } from '@/components/Ecran';
 import { Bouton, Carte, Champ, Choix, Ligne } from '@/components/ui';
-import { ecrireReglage, lireReglage } from '@/db/reglages';
-import type { Db } from '@/db/types';
 import { Anneau } from '@/dessins/Anneau';
 import { Battement } from '@/dessins/Battement';
-import { etatMinuteur, MAX_MINUTEUR_S, type Minuteur as TypeMinuteur } from '@/domaine/minuteur';
+import { etatMinuteur, MAX_MINUTEUR_S } from '@/domaine/minuteur';
 import { ecrireDuree, lireNombre } from '@/domaine/nombres';
-import { useDonnees } from '@/hooks/useDonnees';
 import { useMaintenant } from '@/hooks/useMaintenant';
-import { annulerMinuteur, preparerAlertes, programmerMinuteur } from '@/repos/alertes';
+import { useChronos } from '@/repos/ChronoProvider';
 import { couleurs, polices } from '@/theme';
 
-const CLE = 'minuteur';
-const VIBRATION = [0, 800, 400, 800, 400, 800];
 const durees = [1, 2, 3, 5, 10].map((min) => ({ valeur: min * 60, libelle: `${min} min` }));
 
-async function lire(db: Db): Promise<TypeMinuteur> {
-  const texte = await lireReglage(db, CLE);
-  return texte ? JSON.parse(texte) : { total_s: 60, fin: null, restant_ms: null };
-}
-
-/** Compte à rebours. Il continue si on quitte l'écran ou l'app : seule l'heure de fin compte. */
+/** Compte à rebours. */
 export function Minuteur() {
-  const { donnees: minuteur, agir } = useDonnees(lire);
-  if (!minuteur) return null;
-  return <Contenu minuteur={minuteur} agir={agir} />;
-}
-
-function Contenu({ minuteur, agir }: { minuteur: TypeMinuteur; agir: (action: (db: Db) => Promise<unknown>) => void }) {
+  const { minuteur, bloque, lancerMinuteur: lancer, arreterMinuteur: arreter } = useChronos();
   const [min, setMin] = useState(String(Math.floor(minuteur.total_s / 60)));
   const [s, setS] = useState(String(minuteur.total_s % 60));
-  const [bloque, setBloque] = useState(false);
   const maintenant = useMaintenant(minuteur.fin !== null);
   const { phase, restant_ms } = etatMinuteur(minuteur, maintenant);
 
   const total_s = Math.round((lireNombre(min) ?? 0) * 60 + (lireNombre(s) ?? 0));
   const valide = total_s > 0 && total_s <= MAX_MINUTEUR_S;
-
-  const lancer = (total: number, reste_ms: number) =>
-    agir(async (db) => {
-      const fin = Date.now() + reste_ms;
-      await ecrireReglage(db, CLE, JSON.stringify({ total_s: total, fin, restant_ms: null }));
-      const autorise = await preparerAlertes();
-      setBloque(!autorise);
-      if (autorise) await programmerMinuteur(fin);
-    });
-  const arreter = (restant: number | null) =>
-    agir(async (db) => {
-      await ecrireReglage(db, CLE, JSON.stringify({ total_s: minuteur.total_s, fin: null, restant_ms: restant }));
-      await annulerMinuteur();
-    });
-
-  // Notifications refusées : au moins, le téléphone vibre si l'écran est ouvert.
-  useEffect(() => {
-    if (phase === 'fini' && bloque) Vibration.vibrate(VIBRATION);
-  }, [phase, bloque]);
 
   const affiche_ms = phase === 'pret' ? total_s * 1000 : restant_ms;
   const totalAnneau_ms = (phase === 'pret' ? total_s : minuteur.total_s) * 1000;
@@ -117,7 +82,7 @@ function Contenu({ minuteur, agir }: { minuteur: TypeMinuteur; agir: (action: (d
       )}
       {bloque && (
         <Carte>
-          <Texte>Les notifications sont bloquées : tu n’auras le signal que si cet écran reste ouvert. Autorise-les dans les réglages du téléphone.</Texte>
+          <Texte>Les notifications sont bloquées : tu n’auras le signal que si l’app reste ouverte. Autorise-les dans les réglages du téléphone.</Texte>
         </Carte>
       )}
     </>
