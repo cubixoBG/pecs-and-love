@@ -37,6 +37,8 @@ async function musclesDe(db: Db, modeleId: number) {
 const CLE_NOUVEAUTES = 'nouveautes_vues';
 const CLE_PROPOSES = 'rappels_proposes';
 
+const boutonChrono = <Bouton titre="Chrono" icone="chrono" variante="secondaire" compact onPress={() => router.push('/chrono')} />;
+
 async function lire(db: Db) {
   await synchroniserPlanning(db);
   synchroniserRappels(db).catch(alerteErreur);
@@ -68,7 +70,7 @@ async function lire(db: Db) {
 
 export default function Aujourdhui() {
   const { donnees, agir } = useDonnees(lire);
-  if (!donnees) return <Ecran titre="Aujourd'hui">{null}</Ecran>;
+  if (!donnees) return <Ecran titre="Aujourd'hui" action={boutonChrono}>{null}</Ecran>;
   const { programme, enCours, seances, duJour, oubliees, proposerRappels } = donnees;
   const { jour, muscles, annoncer, serie, eau, total, nutrition, nuit, complements } = donnees;
 
@@ -87,7 +89,7 @@ export default function Aujourdhui() {
   const autres = seances.filter((s) => !prevues.some((p) => p.seance_modele_id === s.id));
 
   return (
-    <Ecran titre="Aujourd'hui">
+    <Ecran titre="Aujourd'hui" action={boutonChrono}>
       {annoncer && !enCours && (
         <Carte>
           <AvecIcone nom="etincelle" couleur={couleurs.chaud}>
@@ -169,6 +171,7 @@ export default function Aujourdhui() {
         </Carte>
       )}
       {potesActifs && !enCours && <CartePotes />}
+      {complements.length > 0 && <CarteComplements jour={jour} complements={complements} agir={agir} />}
       {programme && proposerRappels && (
         <Carte>
           <Titre>Je te rappelle tout ça ?</Titre>
@@ -205,7 +208,6 @@ export default function Aujourdhui() {
           />
         </View>
       </Carte>
-      {complements.length > 0 && <CarteComplements jour={jour} complements={complements} agir={agir} />}
       {!enCours && autres.length > 0 && (
         <>
           <Titre>Faire une autre séance</Titre>
@@ -214,7 +216,6 @@ export default function Aujourdhui() {
           ))}
         </>
       )}
-      <Bouton titre="Chronos" icone="chrono" variante="secondaire" onPress={() => router.push('/chrono')} />
     </Ecran>
   );
 }

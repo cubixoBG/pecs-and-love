@@ -33,6 +33,7 @@ export function Bouton({
   desactive = false,
   libelle,
   icone,
+  compact = false,
 }: {
   titre?: string;
   onPress: () => void;
@@ -41,6 +42,8 @@ export function Bouton({
   /** Texte lu par le lecteur d'écran. Obligatoire de fait quand il n'y a qu'une icône. */
   libelle?: string;
   icone?: NomIcone;
+  /** Marges réduites, pour tenir à côté d'un titre. */
+  compact?: boolean;
 }) {
   const { style, ...appui } = useAppui();
   const couleur = { principal: couleurs.fond, secondaire: couleurs.texte, danger: couleurs.danger }[variante];
@@ -52,7 +55,7 @@ export function Bouton({
       disabled={desactive}
       onPress={onPress}
       {...appui}
-      style={[styles.bouton, variante === 'principal' ? styles.principal : styles.secondaire, desactive && { opacity: 0.4 }, style]}>
+      style={[styles.bouton, variante === 'principal' ? styles.principal : styles.secondaire, compact && styles.compact, desactive && { opacity: 0.4 }, style]}>
       {icone && <Icone nom={icone} taille={22} couleur={couleur} />}
       {titre && <Text style={[styles.texteBouton, { color: couleur }]}>{titre}</Text>}
     </PressableAnime>
@@ -189,6 +192,7 @@ const styles = StyleSheet.create({
     flexGrow: 1, minWidth: 48, minHeight: 50, paddingHorizontal: 16, borderRadius: 16,
     flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
   },
+  compact: { paddingHorizontal: 12, gap: 6 },
   principal: { backgroundColor: couleurs.accent },
   secondaire: { backgroundColor: couleurs.champ },
   texteBouton: { fontSize: 16, fontFamily: polices.gras, textAlign: 'center', flexShrink: 1 },
