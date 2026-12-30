@@ -1,0 +1,21 @@
+# Construit et publie la mise à jour chez Expo : seul le code source part du PC.
+# npx eas-cli@latest workflow:run .eas/workflows/publier-preview.yml -F message="Ce qui change"
+name: Publier sur preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        type: string
+        required: true
+        description: Ce qui change dans cette mise à jour
+
+jobs:
+  publier:
+    name: Mise à jour Android
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android
+      message: ${{ inputs.message }}

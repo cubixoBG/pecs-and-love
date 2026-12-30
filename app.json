@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Pecs & Love",
+    "slug": "pecs-and-love",
+    "scheme": "pecsandlove",
+    "version": "1.0.0",
+    "platforms": [
+      "android"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0E0F11",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "android": {
+      "package": "com.pecsandlove.app",
+      "allowBackup": true,
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0E0F11",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-notifications",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0E0F11"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Pecs & Love utilise la caméra pour scanner les codes-barres et les QR codes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "./plugins/sauvegarde-sans-photos"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7316f586-136b-4cb7-94c2-b9933e87b1a8"
+      }
+    },
+    "owner": "morganbo",
+    "updates": {
+      "url": "https://u.expo.dev/7316f586-136b-4cb7-94c2-b9933e87b1a8"
+    }
+  }
+}
