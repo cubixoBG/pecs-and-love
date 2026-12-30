@@ -25,6 +25,7 @@ import { useMaintenant } from '@/hooks/useMaintenant';
 import { actualiserEnSilence } from '@/potes/synchro';
 import { preparerAlertes } from '@/repos/alertes';
 import { BarreRepos } from '@/repos/BarreRepos';
+import { BoutonChrono } from '@/repos/BoutonChrono';
 import { CLE_ALERTE, useRepos } from '@/repos/ReposProvider';
 
 /** Explique l'autorisation une seule fois, à la première séance. */
@@ -90,7 +91,7 @@ export default function EcranSeance() {
 
   return (
     <Ecran pied={<BarreRepos />}>
-      <Stack.Screen options={{ title: seance.nom }} />
+      <Stack.Screen options={{ title: seance.nom, headerRight: BoutonChrono }} />
       <DureeSeance debut={seance.debut} />
       <Jauge libelle="Séries" valeur={nbFaites} objectif={exercices.reduce((n, e) => n + Math.max(e.series, e.faites.length), 0)} ecrire={String} />
       {exercices.map((e, i) => {
@@ -146,7 +147,6 @@ export default function EcranSeance() {
           </Carte>
         );
       })}
-      <Bouton titre="Chronos" icone="chrono" variante="secondaire" onPress={() => router.push('/chrono')} />
       <Bouton titre="Terminer la séance" onPress={terminer} />
     </Ecran>
   );

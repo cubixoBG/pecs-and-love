@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     flexGrow: 1, minWidth: 48, minHeight: 50, paddingHorizontal: 16, borderRadius: 16,
     flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
   },
-  compact: { paddingHorizontal: 12, gap: 6 },
+  compact: { flexGrow: 0, minHeight: 44, paddingHorizontal: 12, gap: 6 },
   principal: { backgroundColor: couleurs.accent },
   secondaire: { backgroundColor: couleurs.champ },
   texteBouton: { fontSize: 16, fontFamily: polices.gras, textAlign: 'center', flexShrink: 1 },

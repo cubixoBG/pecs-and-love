@@ -34,7 +34,8 @@ Les choix techniques et leurs raisons sont dans les [ADR](ADR/README.md). Le dé
   - repos lancé à la validation d'une série, durée réglable par exercice en minutes et secondes, boutons +15 s et -15 s ;
   - intervalles pour Tabata, EMOM et AMRAP ;
   - chronomètre libre ;
-  - minuteur : à zéro, vibration et notification, même app fermée.
+  - minuteur : à zéro, vibration et notification, même app fermée ;
+  - un chrono lancé continue quand on change d'écran, dans une bulle déplaçable.
 - Alerte sonore et vibration en fin de repos, même écran éteint. Désactivable.
 
 ### Exercices et progression
