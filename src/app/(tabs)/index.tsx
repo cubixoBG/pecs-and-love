@@ -17,6 +17,7 @@ import type { Db } from '@/db/types';
 import { dureeNuit, ecrireHeures, SOMMEIL_VISE_MIN } from '@/domaine/corps';
 import { ecrireJour, jourLocal } from '@/domaine/dates';
 import type { Muscle } from '@/domaine/exercices';
+import { compter } from '@/domaine/nombres';
 import { nouveautes } from '@/domaine/nouveautes';
 import { alerteErreur, useDonnees } from '@/hooks/useDonnees';
 import { CoeurSemaine } from '@/motivation/CoeurSemaine';
@@ -24,6 +25,7 @@ import { CarteEau } from '@/nutrition/CarteEau';
 import { CartePotes } from '@/potes/CartePotes';
 import { potesActifs } from '@/potes/config';
 import { autoriserRappels, rappelsAutorises, synchroniserRappels } from '@/rappels/rappels';
+import { BoutonChrono } from '@/repos/BoutonChrono';
 import { couleurs } from '@/theme';
 
 
@@ -46,6 +48,9 @@ async function lire(db: Db) {
   const duJour = await listerPlanifiees(db, jour, jour);
   const muscles = new Map<number, Awaited<ReturnType<typeof musclesDe>>>();
   for (const p of duJour) muscles.set(p.seance_modele_id, await musclesDe(db, p.seance_modele_id));
+  // Absente si la séance a été retirée du programme entre-temps.
+  const modeleEnCours = enCours?.seance_modele_id;
+  if (modeleEnCours) muscles.set(modeleEnCours, await musclesDe(db, modeleEnCours));
   return {
     jour,
     // Une app toute neuve n'a rien de « nouveau » à annoncer.
@@ -68,7 +73,7 @@ async function lire(db: Db) {
 
 export default function Aujourdhui() {
   const { donnees, agir } = useDonnees(lire);
-  if (!donnees) return <Ecran titre="Aujourd'hui">{null}</Ecran>;
+  if (!donnees) return <Ecran titre="Aujourd'hui" action={<BoutonChrono />}>{null}</Ecran>;
   const { programme, enCours, seances, duJour, oubliees, proposerRappels } = donnees;
   const { jour, muscles, annoncer, serie, eau, total, nutrition, nuit, complements } = donnees;
 
@@ -87,7 +92,7 @@ export default function Aujourdhui() {
   const autres = seances.filter((s) => !prevues.some((p) => p.seance_modele_id === s.id));
 
   return (
-    <Ecran titre="Aujourd'hui">
+    <Ecran titre="Aujourd'hui" action={<BoutonChrono />}>
       {annoncer && !enCours && (
         <Carte>
           <AvecIcone nom="etincelle" couleur={couleurs.chaud}>
@@ -98,11 +103,14 @@ export default function Aujourdhui() {
         </Carte>
       )}
       {enCours && (
-        <Carte>
-          <Titre>{enCours.nom}</Titre>
-          <Texte>Séance en cours, tes séries sont enregistrées.</Texte>
-          <Bouton titre="Reprendre" icone="haltere" onPress={() => router.push(`/seance/${enCours.id}`)} />
-        </Carte>
+        <SeanceDuJour
+          surtitre="Séance en cours"
+          nom={enCours.nom}
+          detail="Tes séries sont enregistrées"
+          {...(muscles.get(enCours.seance_modele_id ?? -1) ?? { principaux: [], secondaires: [] })}
+          bouton="Reprendre"
+          lancer={() => router.push(`/seance/${enCours.id}`)}
+        />
       )}
       {!programme && (
         <Carte>
@@ -139,8 +147,10 @@ export default function Aujourdhui() {
           <SeanceDuJour
             key={p.id}
             nom={p.nom}
-            nbExercices={seances.find((s) => s.id === p.seance_modele_id)?.nb_exercices ?? 0}
+            surtitre="Ton rencard du jour"
+            detail={compter(seances.find((s) => s.id === p.seance_modele_id)?.nb_exercices ?? 0, 'exercice')}
             {...muscles.get(p.seance_modele_id)!}
+            bouton="C’est parti"
             lancer={() => lancer(p.seance_modele_id, p.id)}
             decaler={() => router.push(`/decaler/${p.id}`)}
           />
@@ -168,7 +178,8 @@ export default function Aujourdhui() {
           </Ligne>
         </Carte>
       )}
-      {potesActifs && !enCours && <CartePotes />}
+      {potesActifs && <CartePotes />}
+      {complements.length > 0 && <CarteComplements jour={jour} complements={complements} agir={agir} />}
       {programme && proposerRappels && (
         <Carte>
           <Titre>Je te rappelle tout ça ?</Titre>
@@ -205,7 +216,6 @@ export default function Aujourdhui() {
           />
         </View>
       </Carte>
-      {complements.length > 0 && <CarteComplements jour={jour} complements={complements} agir={agir} />}
       {!enCours && autres.length > 0 && (
         <>
           <Titre>Faire une autre séance</Titre>
@@ -214,7 +224,6 @@ export default function Aujourdhui() {
           ))}
         </>
       )}
-      <Bouton titre="Chronos" icone="chrono" variante="secondaire" onPress={() => router.push('/chrono')} />
     </Ecran>
   );
 }

@@ -4,7 +4,7 @@ Dernière mise à jour : 29 décembre 2026. État : étapes 0 à 7, design, minu
 
 ## Le projet
 
-Pecs & Love (nom de code du dossier : CeleuSport) est une application Android, en français, pour gérer ses séances de sport et tout ce qui va avec : planning, chrono, charges, repas, eau, sommeil et suivi du corps.
+Pecs & Love est une application Android, en français, pour gérer ses séances de sport et tout ce qui va avec : planning, chrono, charges, repas, eau, sommeil et suivi du corps.
 
 - **Utilisateurs** : le créateur du projet et quelques potes. Pas de publication sur le Play Store.
 - **Identifiant Android** : `com.pecsandlove.app`, définitif.
@@ -34,7 +34,8 @@ Les choix techniques et leurs raisons sont dans les [ADR](ADR/README.md). Le dé
   - repos lancé à la validation d'une série, durée réglable par exercice en minutes et secondes, boutons +15 s et -15 s ;
   - intervalles pour Tabata, EMOM et AMRAP ;
   - chronomètre libre ;
-  - minuteur : à zéro, vibration et notification, même app fermée.
+  - minuteur : à zéro, vibration et notification, même app fermée ;
+  - un chrono lancé continue quand on change d'écran, dans une bulle déplaçable.
 - Alerte sonore et vibration en fin de repos, même écran éteint. Désactivable.
 
 ### Exercices et progression
